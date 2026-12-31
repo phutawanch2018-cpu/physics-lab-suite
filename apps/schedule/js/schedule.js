@@ -481,7 +481,7 @@ Rules:
         const proxyRes = await fetch('/api/gemini', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ apiKey: apiKey || undefined, model: 'gemini-2.5-flash', ...requestBody }),
+          body: JSON.stringify({ apiKey: apiKey || undefined, model: 'gemini-3.5-flash-lite', ...requestBody }),
         });
         if (proxyRes.status !== 404 && proxyRes.status !== 405) {
           resp = proxyRes;
@@ -492,7 +492,7 @@ Rules:
       if (!resp) {
         if (!apiKey) throw new Error('กรุณาใส่ Gemini API Key ก่อนสแกนรูป');
         resp = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
           { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(requestBody) }
         );
         data = await resp.json();

@@ -68,7 +68,7 @@ function readJsonBody(req, maxBytes = 15 * 1024 * 1024) {
 
 function callGeminiRest(apiKey, model, payload) {
   return new Promise((resolve, reject) => {
-    const safeModel = String(model || 'gemini-2.5-flash').replace(/[^a-zA-Z0-9._-]/g, '');
+    const safeModel = String(model || 'gemini-3.5-flash-lite').replace(/[^a-zA-Z0-9._-]/g, '');
     const postData = JSON.stringify(payload);
     const req = https.request(
       {
@@ -159,7 +159,7 @@ const server = http.createServer(async (req, res) => {
         payload.generationConfig = body.generationConfig;
       }
 
-      const result = await callGeminiRest(apiKey, body.model || 'gemini-2.5-flash', payload);
+      const result = await callGeminiRest(apiKey, body.model || 'gemini-3.5-flash-lite', payload);
       sendJson(res, result.status, result.body);
     } catch (err) {
       sendJson(res, 500, { error: 'PROXY_ERROR', message: err.message });

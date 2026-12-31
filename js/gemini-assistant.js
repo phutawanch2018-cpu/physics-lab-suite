@@ -13,7 +13,7 @@
   const gemState = {
     open: false,
     apiKey: '',
-    model: 'gemini-2.5-flash',
+    model: 'gemini-3.5-flash-lite',
     serverKeyConfigured: false,
     includeContext: true,
     busy: false,
@@ -28,7 +28,7 @@
     try {
       const saved = JSON.parse(localStorage.getItem(GEM_KEY_STORAGE) || '{}');
       if (saved.apiKey) gemState.apiKey = saved.apiKey;
-      if (saved.model) gemState.model = saved.model;
+      if (saved.model && !/^gemini-2\./.test(saved.model)) gemState.model = saved.model;
     } catch {}
   }
 
@@ -237,7 +237,7 @@
         if (!gemState.apiKey) {
           throw new Error('Please enter your Gemini API Key in ⚙️ settings.');
         }
-        const safeModel = String(gemState.model || 'gemini-2.5-flash').replace(/[^a-zA-Z0-9._-]/g, '');
+        const safeModel = String(gemState.model || 'gemini-3.5-flash-lite').replace(/[^a-zA-Z0-9._-]/g, '');
         resp = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${safeModel}:generateContent?key=${encodeURIComponent(gemState.apiKey)}`,
           {
