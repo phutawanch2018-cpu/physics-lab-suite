@@ -39,7 +39,15 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed.classes)) state.classes = parsed.classes;
-        if (Array.isArray(parsed.exams)) state.exams = parsed.exams;
+        if (Array.isArray(parsed.exams)) {
+          // Clean up buggy fallback 2027-01-07 entries from earlier scan
+          state.exams = parsed.exams.filter((ex) => !(
+            String(ex.id || '').startsWith('imp-e-') &&
+            ex.date === '2027-01-07' &&
+            ex.start === '09:00' &&
+            ex.end === '12:00'
+          ));
+        }
         if (Array.isArray(parsed.tasks)) state.tasks = parsed.tasks;
         if (typeof parsed.gcalUrl === 'string') state.gcalUrl = parsed.gcalUrl;
         if (parsed.gcalMode) state.gcalMode = parsed.gcalMode;
@@ -483,7 +491,7 @@ Rules:
 - Map Thai/English weekdays to MO, TU, WE, TH, FR, SA, SU.
 - If instructor or room is not visible or is "-", set "".
 - Convert Thai Buddhist Era years accurately: Gregorian = Buddhist - 543 (e.g. 2569 -> 2026, 2570 -> 2027).
-- IMPORTANT: If an exam says "จัดสอบเอง", "TBA", or has no specific date/time, set "date": "", "start": "", "end": "" (do NOT invent a date or time).
+- IMPORTANT: If an exam says "จัดสอบเอง", "TBA", or has no specific date/time, OMIT it or set "date": "", "start": "", "end": "" (NEVER invent a date or time).
 - Preserve exact start and end times shown on each row.`;
 
     const requestBody = {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'physics-lab-suite-v5';
+const CACHE_NAME = 'physics-lab-suite-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
