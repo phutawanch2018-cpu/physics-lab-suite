@@ -69,6 +69,20 @@
     <!-- Upcoming Exam & Task Countdown Strip -->
     <section class="countdown-strip" id="countdownStrip"></section>
 
+    <!-- KMITL-Style Weekly Timetable Grid -->
+    <section class="card timetable-card" id="timetableCard">
+      <div class="timetable-head">
+        <div>
+          <h2 class="card-title">🗓️ ตารางเรียนรายสัปดาห์ (Weekly Timetable)</h2>
+          <p class="card-sub">แตะที่ช่องวิชาเพื่อดูรายละเอียด อาจารย์ผู้สอน หรือกดเพิ่มลง Google Calendar</p>
+        </div>
+        <button class="btn btn-sm btn-soft" id="btnToggleTimetable">ซ่อน/แสดงตาราง</button>
+      </div>
+      <div class="timetable-scroll" id="timetableScroll">
+        <div class="timetable-grid" id="timetableGrid"></div>
+      </div>
+    </section>
+
     <!-- Two-Column Workspace -->
     <div class="sched-grid">
       <!-- Left Column: Classes, Exams, Homework Checklist -->
@@ -256,6 +270,6 @@
   </main>
 
   <div class="toast" id="toast"></div>
-  <script src="js/schedule.js?v=37"></script>
+  <script src="js/schedule.js?v=38"></script>
 </body>
 </html>

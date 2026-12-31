@@ -179,6 +179,88 @@
     }).join('');
   }
 
+  function timeToHourFloat(t) {
+    const [h, m] = String(t || '08:00').split(':').map(Number);
+    return (Number.isFinite(h) ? h : 8) + ((Number.isFinite(m) ? m : 0) / 60);
+  }
+
+  function renderWeeklyTimetable() {
+    const grid = $('timetableGrid');
+    if (!grid) return;
+    const dayKeys = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+    const dayMap = DAY_NAMES[state.lang] || DAY_NAMES.th;
+
+    let minH = 8;
+    let maxH = 18;
+    for (const c of state.classes) {
+      const sh = Math.floor(timeToHourFloat(c.start));
+      const eh = Math.ceil(timeToHourFloat(c.end));
+      if (sh < minH) minH = sh;
+      if (eh > maxH) maxH = eh;
+    }
+    minH = Math.max(6, minH);
+    maxH = Math.min(22, Math.max(minH + 4, maxH));
+
+    const hours = [];
+    for (let h = minH; h < maxH; h++) hours.push(h);
+
+    let html = '<table class="tt-table"><thead><tr><th class="tt-day-col">วัน / เวลา</th>';
+    for (const h of hours) {
+      const h1 = String(h).padStart(2, '0') + ':00';
+      const h2 = String(h + 1).padStart(2, '0') + ':00';
+      html += `<th>${h1}-<br>${h2}</th>`;
+    }
+    html += '</tr></thead><tbody>';
+
+    for (const d of dayKeys) {
+      const dayClasses = state.classes
+        .filter((c) => c.day === d)
+        .sort((a, b) => a.start.localeCompare(b.start));
+
+      // Show Sunday/Saturday only if they have classes, always show Mon-Fri
+      if ((d === 'SU' || d === 'SA') && dayClasses.length === 0) continue;
+
+      html += `<tr><td class="tt-day-col">${dayMap[d] || d}</td>`;
+      let cursor = minH;
+      for (const c of dayClasses) {
+        const s = Math.max(minH, Math.floor(timeToHourFloat(c.start)));
+        const e = Math.min(maxH, Math.max(s + 1, Math.ceil(timeToHourFloat(c.end))));
+        if (s < cursor) continue; // skip overlapping cell
+        while (cursor < s) {
+          html += '<td class="tt-row-cell"></td>';
+          cursor++;
+        }
+        const span = Math.max(1, e - s);
+        const details = c.instructor ? `อาจารย์ผู้สอน: ${c.instructor}` : 'Class Schedule';
+        const gcalHref = buildGoogleCalendarLink({
+          title: c.subject,
+          date: nextDateForWeekday(c.day),
+          start: c.start,
+          end: c.end,
+          location: c.room,
+          details,
+          rrule: `FREQ=WEEKLY;BYDAY=${c.day}`,
+        });
+        const tip = `${c.subject} | ${dayMap[d]} ${c.start}-${c.end}${c.room ? ' | ' + c.room : ''}${c.instructor ? ' | ' + c.instructor : ''}`;
+        html += `<td class="tt-row-cell" colspan="${span}">
+          <a class="tt-block tt-day-${d}" href="${gcalHref}" target="_blank" rel="noopener" title="${escapeHtml(tip)}">
+            <div class="tt-subj">${escapeHtml(c.subject)}</div>
+            <div class="tt-meta">${c.start}–${c.end}${c.room ? ' · ' + escapeHtml(c.room) : ''}</div>
+            ${c.instructor ? `<div class="tt-meta">👨‍🏫 ${escapeHtml(c.instructor)}</div>` : ''}
+          </a>
+        </td>`;
+        cursor = s + span;
+      }
+      while (cursor < maxH) {
+        html += '<td class="tt-row-cell"></td>';
+        cursor++;
+      }
+      html += '</tr>';
+    }
+    html += '</tbody></table>';
+    grid.innerHTML = html;
+  }
+
   function renderClasses() {
     const list = $('classList');
     if (state.classes.length === 0) {
@@ -219,8 +301,10 @@
         state.classes = state.classes.filter((x) => x.id !== b.getAttribute('data-del-cls'));
         saveState();
         renderClasses();
+        renderWeeklyTimetable();
       });
     });
+    renderWeeklyTimetable();
   }
 
   function examTypeRank(type) {
@@ -605,6 +689,11 @@ Rules:
       state.taskFilter = btn.getAttribute('data-tfilter');
       renderTasks();
     });
+  });
+
+  $('btnToggleTimetable')?.addEventListener('click', () => {
+    const sc = $('timetableScroll');
+    sc.style.display = sc.style.display === 'none' ? 'block' : 'none';
   });
 
   $('btnToggleImporter').addEventListener('click', () => {
