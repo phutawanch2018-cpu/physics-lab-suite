@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Class &amp; Exam Schedule — Google Calendar</title>
+  <link rel="stylesheet" href="css/schedule.css">
+</head>
+<body>
+  <main class="sched-main">
+    <!-- Top Summary & Countdown -->
+    <section class="sched-hero">
+      <div>
+        <h1 class="sched-title" data-k="title">📅 ตารางเรียน ตารางสอบ &amp; Google Calendar</h1>
+        <p class="sched-sub" data-k="sub">จัดการตารางเรียน/สอบ พร้อมปุ่มเพิ่มลง Google Calendar ในคลิกเดียว หรือฝังปฏิทิน Google ของคุณ</p>
+      </div>
+      <div class="sched-hero-actions">
+        <button class="btn btn-soft" id="btnExportIcs" data-k="exportIcs">⬇ ส่งออก .ics (เข้า Google/Apple Calendar)</button>
+        <a class="btn btn-primary" href="https://calendar.google.com" target="_blank" rel="noopener" data-k="openGcal">เปิด Google Calendar ↗</a>
+      </div>
+    </section>
+
+    <!-- Upcoming Exam Countdown Strip -->
+    <section class="countdown-strip" id="countdownStrip"></section>
+
+    <!-- Two-Column Workspace: Left = Class & Exam Manager, Right = Google Calendar Embed -->
+    <div class="sched-grid">
+      <!-- Left Column: Class & Exam Lists + Add Forms -->
+      <section class="stack">
+        <!-- Sub-tabs: Classes vs Exams -->
+        <div class="card">
+          <div class="subtabs">
+            <button class="subtab-btn active" data-sub="classes" id="tabClasses">📚 <span data-k="tabClasses">ตารางเรียน</span></button>
+            <button class="subtab-btn" data-sub="exams" id="tabExams">📝 <span data-k="tabExams">ตารางสอบ</span></button>
+          </div>
+
+          <!-- Panel 1: Class Schedule -->
+          <div class="subpane active" id="paneClasses">
+            <form class="sched-form" id="classForm">
+              <div class="form-row">
+                <div class="field">
+                  <label data-k="subjectLbl">วิชา / รหัสวิชา</label>
+                  <input class="input" id="clsSubject" required placeholder="เช่น Physics II (SC102)">
+                </div>
+                <div class="field">
+                  <label data-k="dayLbl">วันเรียน</label>
+                  <select class="select" id="clsDay">
+                    <option value="MO">จันทร์ (Mon)</option>
+                    <option value="TU">อังคาร (Tue)</option>
+                    <option value="WE">พุธ (Wed)</option>
+                    <option value="TH">พฤหัสบดี (Thu)</option>
+                    <option value="FR">ศุกร์ (Fri)</option>
+                    <option value="SA">เสาร์ (Sat)</option>
+                    <option value="SU">อาทิตย์ (Sun)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row three">
+                <div class="field">
+                  <label data-k="startLbl">เวลาเริ่ม</label>
+                  <input class="input" id="clsStart" type="time" value="09:00" required>
+                </div>
+                <div class="field">
+                  <label data-k="endLbl">เวลาสิ้นสุด</label>
+                  <input class="input" id="clsEnd" type="time" value="12:00" required>
+                </div>
+                <div class="field">
+                  <label data-k="roomLbl">ห้องเรียน / อาคาร</label>
+                  <input class="input" id="clsRoom" placeholder="เช่น SCL-204">
+                </div>
+              </div>
+              <button class="btn btn-primary" type="submit" style="width:100%" data-k="addClassBtn">+ เพิ่มวิชาเรียน</button>
+            </form>
+
+            <div class="item-list" id="classList"></div>
+          </div>
+
+          <!-- Panel 2: Exam Schedule -->
+          <div class="subpane" id="paneExams">
+            <form class="sched-form" id="examForm">
+              <div class="form-row">
+                <div class="field">
+                  <label data-k="examSubjectLbl">วิชาที่สอบ</label>
+                  <input class="input" id="exSubject" required placeholder="เช่น Physics II (Final)">
+                </div>
+                <div class="field">
+                  <label data-k="examTypeLbl">ประเภท</label>
+                  <select class="select" id="exType">
+                    <option value="Midterm">Midterm (กลางภาค)</option>
+                    <option value="Final">Final (ปลายภาค)</option>
+                    <option value="Quiz">Quiz / Lab Exam</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row four">
+                <div class="field">
+                  <label data-k="dateLbl">วันที่สอบ</label>
+                  <input class="input" id="exDate" type="date" required>
+                </div>
+                <div class="field">
+                  <label data-k="startLbl">เริ่ม</label>
+                  <input class="input" id="exStart" type="time" value="09:00" required>
+                </div>
+                <div class="field">
+                  <label data-k="endLbl">สิ้นสุด</label>
+                  <input class="input" id="exEnd" type="time" value="12:00" required>
+                </div>
+                <div class="field">
+                  <label data-k="roomLbl">ห้องสอบ</label>
+                  <input class="input" id="exRoom" placeholder="เช่น Hall A">
+                </div>
+              </div>
+              <button class="btn btn-primary" type="submit" style="width:100%" data-k="addExamBtn">+ เพิ่มตารางสอบ</button>
+            </form>
+
+            <div class="item-list" id="examList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Google Calendar Embed -->
+      <section class="card gcal-card">
+        <div class="gcal-head">
+          <div>
+            <h2 class="card-title" data-k="gcalTitle">Google Calendar (ฝังปฏิทินสด)</h2>
+            <p class="card-sub" data-k="gcalSub">วางลิงก์ Embed หรือ Calendar ID จาก Google Calendar → Settings → Integrate calendar</p>
+          </div>
+          <div class="gcal-mode-btns">
+            <button class="btn btn-sm" data-gmode="AGENDA">Agenda</button>
+            <button class="btn btn-sm" data-gmode="WEEK">Week</button>
+            <button class="btn btn-sm" data-gmode="MONTH">Month</button>
+          </div>
+        </div>
+
+        <form class="gcal-url-row" id="gcalForm">
+          <input class="input" id="gcalInput" placeholder="วาง Embed URL (https://calendar.google.com/calendar/embed?...) หรือ Gmail / Calendar ID">
+          <button class="btn btn-primary" type="submit" data-k="saveGcal">เชื่อมต่อ</button>
+          <button class="btn btn-soft" type="button" id="btnClearGcal" title="Reset">✕</button>
+        </form>
+
+        <div class="gcal-frame-wrap" id="gcalFrameWrap">
+          <div class="gcal-placeholder" id="gcalPlaceholder">
+            <div class="gcal-ph-icon">📅</div>
+            <h3 data-k="phTitle">ยังไม่ได้เชื่อมต่อ Google Calendar Embed</h3>
+            <p data-k="phDesc">
+              1. เปิด <strong>Google Calendar</strong> บนคอมพิวเตอร์ → Settings (⚙️) → เลือกปฏิทินของคุณ<br>
+              2. เปิด <em>Make available to public</em> (หรือใช้ลิงก์ Secret address) แล้วคัดลอก <strong>Embed code / Public URL</strong> มาวางด้านบน<br>
+              3. หรือใช้ปุ่ม <strong>“+ Google Calendar”</strong> ในรายการวิชา/สอบด้านซ้ายเพื่อเพิ่มลงปฏิทินส่วนตัวได้ทันทีโดยไม่ต้องเปิด Public!
+            </p>
+          </div>
+          <iframe id="gcalIframe" title="Google Calendar" loading="lazy" style="display:none"></iframe>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="js/schedule.js"></script>
+</body>
+</html>

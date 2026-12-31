@@ -1,4 +1,4 @@
-const CACHE_NAME = 'physics-lab-suite-v2';
+const CACHE_NAME = 'physics-lab-suite-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -11,6 +11,9 @@ const CORE_ASSETS = [
   './apps/simulator/css/styles.css',
   './apps/analyzer/index.html',
   './apps/analyzer/css/styles.css',
+  './apps/schedule/index.html',
+  './apps/schedule/css/schedule.css',
+  './apps/schedule/js/schedule.js',
 ];
 
 self.addEventListener('install', (event) => {

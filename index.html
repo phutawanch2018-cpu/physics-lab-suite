@@ -24,6 +24,7 @@
       <button class="sw-btn active" data-view="home" id="swHome">🏠 <span data-k="navHome">หน้าหลัก</span></button>
       <button class="sw-btn" data-view="simulator" id="swSim">🧪 <span data-k="navSim">Simulation (RK4)</span></button>
       <button class="sw-btn" data-view="analyzer" id="swAna">📊 <span data-k="navAna">Lab Data Analyzer</span></button>
+      <button class="sw-btn" data-view="schedule" id="swSched">📅 <span data-k="navSched">ตารางเรียน/สอบ</span></button>
     </div>
 
     <div class="hub-actions">
@@ -97,6 +98,18 @@
             <span>→</span>
             <span class="wf-step"><span class="wf-num">3</span> <span data-k="wf3">วิเคราะห์กราฟ สถิติ อินทิเกรต และพิมพ์รายงาน</span></span>
           </div>
+
+          <!-- Quick Card 3: Schedule & Google Calendar -->
+          <div class="portal-card sched-banner" data-open="schedule" style="margin-top:16px">
+            <div class="portal-head" style="margin-bottom:0">
+              <div class="portal-icon" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">📅</div>
+              <div style="flex:1">
+                <h2 data-k="schedTitle">ตารางเรียน ตารางสอบ &amp; Google Calendar</h2>
+                <div class="portal-tag" data-k="schedDesc">นับถอยหลังวันสอบ · เพิ่มลง Google Calendar ในคลิกเดียว · ฝังปฏิทินสด · ส่งออก .ics</div>
+              </div>
+              <button class="portal-cta" style="width:auto;background:#d97706" data-k="schedCta">เปิดตารางเรียน/สอบ →</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -110,6 +123,11 @@
     <section class="hub-pane" id="pane-analyzer">
       <iframe id="frameAnalyzer" src="apps/analyzer/index.html?embedded=1" title="Lab Data Analyzer"></iframe>
     </section>
+
+    <!-- View 4: Class & Exam Schedule + Google Calendar -->
+    <section class="hub-pane" id="pane-schedule">
+      <iframe id="frameSchedule" src="apps/schedule/index.html" title="Schedule &amp; Google Calendar"></iframe>
+    </section>
   </main>
 
   <div class="hub-toast" id="hubToast"></div>
@@ -119,6 +137,7 @@
     <button class="mnav-btn active" data-view="home" id="mnavHome"><span class="mnav-ico">🏠</span><span>หน้าหลัก</span></button>
     <button class="mnav-btn" data-view="simulator" id="mnavSim"><span class="mnav-ico">🧪</span><span>Simulation</span></button>
     <button class="mnav-btn" data-view="analyzer" id="mnavAna"><span class="mnav-ico">📊</span><span>Analyzer</span></button>
+    <button class="mnav-btn" data-view="schedule" id="mnavSched"><span class="mnav-ico">📅</span><span>ตาราง</span></button>
     <button class="mnav-btn gemini-mnav" id="mnavGemini"><span class="mnav-ico">✨</span><span>Gemini</span></button>
   </nav>
 
@@ -213,6 +232,10 @@
         navHome: 'หน้าหลัก',
         navSim: 'Simulation (RK4)',
         navAna: 'Lab Data Analyzer',
+        navSched: 'ตารางเรียน/สอบ',
+        schedTitle: 'ตารางเรียน ตารางสอบ & Google Calendar',
+        schedDesc: 'นับถอยหลังวันสอบ · เพิ่มลง Google Calendar ในคลิกเดียว · ฝังปฏิทินสด · ส่งออก .ics',
+        schedCta: 'เปิดตารางเรียน/สอบ →',
         heroTitle: 'เลือกส่วนการทำงานที่ต้องการ',
         heroSub: 'รวมเครื่องมือจำลองการทดลองทางฟิสิกส์ (RK4) และตัววิเคราะห์กราฟ/รายงานแล็บไว้ในหน้าเว็บเดียว ส่งข้อมูลระหว่างกันได้ในคลิกเดียว',
         simTitle: 'Physics Simulation Lab',
@@ -241,6 +264,10 @@
         navHome: 'Home',
         navSim: 'Simulation (RK4)',
         navAna: 'Lab Data Analyzer',
+        navSched: 'Schedule & Exams',
+        schedTitle: 'Class & Exam Schedule + Google Calendar',
+        schedDesc: 'Exam countdown · 1-click Add to Google Calendar · Live embed · Export .ics',
+        schedCta: 'Open Schedule →',
         heroTitle: 'Choose Your Workspace',
         heroSub: 'Unified Physics II RK4 numerical simulator and Lab Data Analyzer in one localhost app — with instant in-memory data handoff.',
         simTitle: 'Physics Simulation Lab',
@@ -270,6 +297,7 @@
     const $ = (id) => document.getElementById(id);
     const frameSim = $('frameSimulator');
     const frameAna = $('frameAnalyzer');
+    const frameSched = $('frameSchedule');
 
     function toast(msg) {
       const el = $('hubToast');
@@ -297,6 +325,7 @@
       const payload = { type: 'suite-prefs', theme: state.theme, lang: state.lang };
       frameSim.contentWindow?.postMessage(payload, window.location.origin);
       frameAna.contentWindow?.postMessage(payload, window.location.origin);
+      frameSched?.contentWindow?.postMessage(payload, window.location.origin);
     }
 
     function applyUi() {
@@ -315,7 +344,7 @@
     }
 
     function setView(view, updateHash = true) {
-      if (!['home', 'simulator', 'analyzer'].includes(view)) view = 'home';
+      if (!['home', 'simulator', 'analyzer', 'schedule'].includes(view)) view = 'home';
       state.view = view;
       document.querySelectorAll('.sw-btn, .mnav-btn[data-view]').forEach((b) => {
         b.classList.toggle('active', b.dataset.view === view);
@@ -353,7 +382,7 @@
           pendingImport = null;
           deliverToAnalyzer(csv, filename);
         }
-      } else if (msg.type === 'simulator-ready') {
+      } else if (msg.type === 'simulator-ready' || msg.type === 'schedule-ready') {
         broadcastPrefs();
       } else if (msg.type === 'send-to-analyzer') {
         deliverToAnalyzer(msg.csv, msg.filename || 'simulated.csv');
@@ -386,12 +415,13 @@
     // Sync preferences once iframes finish loading
     frameSim.addEventListener('load', broadcastPrefs);
     frameAna.addEventListener('load', broadcastPrefs);
+    frameSched?.addEventListener('load', broadcastPrefs);
 
     // Boot
     loadPrefs();
     applyUi();
     const initialHash = (window.location.hash || '').replace('#', '');
-    if (initialHash === 'simulator' || initialHash === 'analyzer') {
+    if (initialHash === 'simulator' || initialHash === 'analyzer' || initialHash === 'schedule') {
       setView(initialHash, false);
     }
     if ('serviceWorker' in navigator) {
