@@ -125,6 +125,7 @@
     today.setHours(0, 0, 0, 0);
 
     const upcomingExams = state.exams
+      .filter((ex) => /^\d{4}-\d{2}-\d{2}$/.test(ex.date || ''))
       .map((ex) => {
         const d = new Date(`${ex.date}T00:00:00`);
         const diffDays = Math.round((d - today) / 86400000);
@@ -214,31 +215,52 @@
     });
   }
 
+  function examTypeRank(type) {
+    const t = String(type || '').toLowerCase();
+    if (t.includes('mid')) return 1;
+    if (t.includes('quiz') || t.includes('lab')) return 2;
+    if (t.includes('final')) return 3;
+    return 4;
+  }
+
   function renderExams() {
     const list = $('examList');
     if (state.exams.length === 0) {
       list.innerHTML = `<div style="text-align:center;padding:18px;color:var(--text-subtle)">ยังไม่มีตารางสอบ</div>`;
       return;
     }
-    const sorted = [...state.exams].sort((a, b) => a.date.localeCompare(b.date));
+    const sorted = [...state.exams].sort((a, b) => {
+      const ra = examTypeRank(a.type);
+      const rb = examTypeRank(b.type);
+      if (ra !== rb) return ra - rb;
+      const hasDateA = /^\d{4}-\d{2}-\d{2}$/.test(a.date || '');
+      const hasDateB = /^\d{4}-\d{2}-\d{2}$/.test(b.date || '');
+      if (hasDateA !== hasDateB) return hasDateA ? -1 : 1;
+      if (hasDateA && a.date !== b.date) return a.date.localeCompare(b.date);
+      return (a.start || '').localeCompare(b.start || '');
+    });
     list.innerHTML = sorted.map((ex) => {
+      const hasDate = /^\d{4}-\d{2}-\d{2}$/.test(ex.date || '');
       const details = ex.instructor ? `อาจารย์/ผู้คุมสอบ: ${ex.instructor}` : 'Exam Schedule';
-      const gcalHref = buildGoogleCalendarLink({
+      const gcalHref = hasDate ? buildGoogleCalendarLink({
         title: `[${ex.type}] ${ex.subject}`,
         date: ex.date,
-        start: ex.start,
-        end: ex.end,
+        start: ex.start || '09:00',
+        end: ex.end || '12:00',
         location: ex.room,
         details,
-      });
+      }) : '#';
+      const timeLabel = hasDate
+        ? `${ex.date}${ex.start ? ' · ' + ex.start + (ex.end ? '–' + ex.end : '') : ''}`
+        : 'จัดสอบเอง / รอกำหนดวันเวลา';
       return `
         <div class="sched-item">
           <div class="sched-item-info">
             <div class="sched-item-title">[${escapeHtml(ex.type)}] ${escapeHtml(ex.subject)}</div>
-            <div class="sched-item-meta">${ex.date} · ${ex.start}–${ex.end}${ex.room ? ' · 📍 ' + escapeHtml(ex.room) : ''}${ex.instructor ? ' · 👨‍🏫 ' + escapeHtml(ex.instructor) : ''}</div>
+            <div class="sched-item-meta">${timeLabel}${ex.room ? ' · 📍 ' + escapeHtml(ex.room) : ''}${ex.instructor ? ' · 👨‍🏫 ' + escapeHtml(ex.instructor) : ''}</div>
           </div>
           <div class="sched-item-actions">
-            <a class="btn btn-sm btn-soft" href="${gcalHref}" target="_blank" rel="noopener">+ Google Cal</a>
+            ${hasDate ? `<a class="btn btn-sm btn-soft" href="${gcalHref}" target="_blank" rel="noopener">+ Google Cal</a>` : ''}
             <button class="btn btn-sm" data-del-ex="${ex.id}">🗑</button>
           </div>
         </div>
@@ -370,6 +392,7 @@
       );
     }
     for (const ex of state.exams) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(ex.date || '')) continue;
       lines.push(
         'BEGIN:VEVENT',
         `UID:ex-${ex.id}@physics-lab-suite`,
@@ -458,8 +481,10 @@ Return ONLY valid JSON with this exact schema:
 Rules:
 - Use 24-hour HH:MM format (e.g. "09:00", "13:30").
 - Map Thai/English weekdays to MO, TU, WE, TH, FR, SA, SU.
-- If instructor or room is not visible in the image, set "".
-- If date in Thai Buddhist Era (e.g. 2569), convert to Gregorian (2026).`;
+- If instructor or room is not visible or is "-", set "".
+- Convert Thai Buddhist Era years accurately: Gregorian = Buddhist - 543 (e.g. 2569 -> 2026, 2570 -> 2027).
+- IMPORTANT: If an exam says "จัดสอบเอง", "TBA", or has no specific date/time, set "date": "", "start": "", "end": "" (do NOT invent a date or time).
+- Preserve exact start and end times shown on each row.`;
 
     const requestBody = {
       contents: [{
@@ -524,16 +549,19 @@ Rules:
       }
 
       if (newExams.length > 0) {
-        const mapped = newExams.map((ex, idx) => ({
-          id: `imp-e-${Date.now()}-${idx}`,
-          subject: ex.subject || 'Untitled Exam',
-          type: ex.type || 'Exam',
-          date: /^\d{4}-\d{2}-\d{2}$/.test(ex.date || '') ? ex.date : offsetDate(7),
-          start: ex.start || '09:00',
-          end: ex.end || '12:00',
-          room: ex.room || '',
-          instructor: ex.instructor || '',
-        }));
+        const mapped = newExams.map((ex, idx) => {
+          const validDate = /^\d{4}-\d{2}-\d{2}$/.test(ex.date || '') ? ex.date : '';
+          return {
+            id: `imp-e-${Date.now()}-${idx}`,
+            subject: ex.subject || 'Untitled Exam',
+            type: ex.type || 'Exam',
+            date: validDate,
+            start: validDate ? (ex.start || '09:00') : '',
+            end: validDate ? (ex.end || '12:00') : '',
+            room: ex.room || '',
+            instructor: ex.instructor || '',
+          };
+        });
         state.exams = replace ? mapped : [...state.exams, ...mapped];
       }
 
