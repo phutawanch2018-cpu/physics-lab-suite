@@ -1,4 +1,4 @@
-const CACHE_NAME = 'physics-lab-suite-v3';
+const CACHE_NAME = 'physics-lab-suite-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -39,7 +39,7 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/api/')) return;
 
   event.respondWith(
-    fetch(req)
+    fetch(req, { cache: 'no-cache' })
       .then((res) => {
         if (res.ok && url.origin === self.location.origin) {
           const copy = res.clone();
