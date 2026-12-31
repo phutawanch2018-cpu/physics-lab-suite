@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Lab Analyzer — Physics, Laser & Electrical Report Studio</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Top App Bar -->
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">fx</div>
+        <div>
+          <h1 class="brand-title" data-i18n="appTitle">Lab Analyzer</h1>
+          <p class="brand-sub" data-i18n="appSubtitle">วิเคราะห์ผลแล็บ ฟิสิกส์ เลเซอร์ แคลคูลัส และวงจรไฟฟ้า</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <a class="btn btn-soft" href="../../index.html#simulator" target="_top" title="Open Physics II RK4 Simulator">🧪 Simulator</a>
+        <button class="btn btn-soft" id="btnOpenSamples" data-i18n="loadSample">ตัวอย่างแล็บ</button>
+        <button class="btn btn-soft" id="btnLoadLaserQuick" data-i18n="loadLaserSample">โหลดตัวอย่างเลเซอร์</button>
+        <button class="btn" id="btnImportCsv" data-i18n="importCsv">นำเข้า CSV</button>
+        <input type="file" id="csvFileInput" accept=".csv,.tsv,.txt,.dat" hidden>
+        <button class="btn" id="btnPasteCsv" data-i18n="pasteCsv">วางข้อมูลตาราง</button>
+        <button class="btn" id="btnSaveSession" data-i18n="saveSession">บันทึกแล็บ</button>
+        <button class="btn" id="btnOpenSaved" data-i18n="savedSessions">แล็บที่บันทึกไว้</button>
+        <button class="btn btn-primary" id="btnPrint" data-i18n="printReport">พิมพ์ / บันทึก PDF</button>
+        <button class="btn btn-icon" id="btnLang" title="Switch Thai / English">TH</button>
+        <button class="btn btn-icon" id="btnTheme" title="Toggle Dark / Light Mode">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="nav-bar no-print">
+    <div class="nav-inner">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="overview" role="tab">
+          <span>📊</span> <span data-i18n="tabOverview">ภาพรวมและกราฟ</span>
+        </button>
+        <button class="tab-btn" data-tab="physics" role="tab">
+          <span>∫</span> <span data-i18n="tabPhysics">ฟิสิกส์ & แคลคูลัส</span>
+        </button>
+        <button class="tab-btn" data-tab="laser" role="tab">
+          <span>🔦</span> <span data-i18n="tabLaser">เลเซอร์ & ออปติกส์</span>
+        </button>
+        <button class="tab-btn" data-tab="electrical" role="tab">
+          <span>⚡</span> <span data-i18n="tabElectrical">ไฟฟ้า & AC/DC</span>
+          <span class="tab-badge" id="elecBadge">1CH</span>
+        </button>
+        <button class="tab-btn" data-tab="report" role="tab">
+          <span>📄</span> <span data-i18n="tabReport">ตารางผล & รายงาน</span>
+        </button>
+      </div>
+      <div class="dataset-pill" id="datasetModePill">Single-Y</div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main">
+    <!-- TAB 1: Overview & Interactive Graph -->
+    <section class="tab-panel active" id="tab-overview">
+      <div class="overview-grid">
+        <aside class="sidebar-col">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title" data-i18n="dataInputTitle">ตารางข้อมูลการทดลอง</h2>
+                <p class="card-subtitle" data-i18n="dataInputHint">แก้ไขค่าได้ทันที รองรับ 2 คอลัมน์ (x, y) และ 3 คอลัมน์ (x, y1, y2 Dual-Y)</p>
+              </div>
+              <span class="tab-badge" id="pointCountBadge">0 pts</span>
+            </div>
+
+            <div class="drop-zone" id="dropZone">
+              ลากไฟล์ CSV / TSV มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์
+            </div>
+
+            <div class="meta-inputs">
+              <div class="meta-field">
+                <label data-i18n="colXHeader">ชื่อคอลัมน์ X</label>
+                <input class="input" id="col1Input" placeholder="t">
+              </div>
+              <div class="meta-field">
+                <label data-i18n="colYHeader">ชื่อคอลัมน์ Y</label>
+                <input class="input" id="col2Input" placeholder="vel">
+              </div>
+              <div class="meta-field">
+                <label data-i18n="colY2Header">ชื่อคอลัมน์ Y2</label>
+                <input class="input" id="col3Input" placeholder="I (opt.)">
+              </div>
+            </div>
+
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width:34px;text-align:center">#</th>
+                    <th id="thX">x</th>
+                    <th id="thY">y</th>
+                    <th id="thY2" style="display:none">y2</th>
+                    <th style="width:28px"></th>
+                  </tr>
+                </thead>
+                <tbody id="dataTableBody"></tbody>
+              </table>
+            </div>
+
+            <div class="table-toolbar">
+              <button class="btn btn-sm btn-soft" id="btnAddRow" data-i18n="addRow">+ เพิ่มแถว</button>
+              <button class="btn btn-sm" id="btnSortX" data-i18n="sortByX">เรียงตาม X</button>
+              <button class="btn btn-sm" id="btnToggleY2" data-i18n="toggleY2">เปิด/ปิดคอลัมน์ Y2</button>
+              <button class="btn btn-sm btn-danger-soft" id="btnClearData" data-i18n="newLab">ล้างข้อมูล</button>
+            </div>
+          </div>
+        </aside>
+
+        <div class="content-col">
+          <div class="kpi-grid" id="overviewKpis"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title" id="plotCardTitle">Velocity vs Time (v - t)</h2>
+                <p class="card-subtitle" id="plotAxesSubtitle">X = Time t (s) | Y = Velocity v (m/s)</p>
+              </div>
+              <div class="model-pills" id="modelPills">
+                <button class="pill active" data-model="auto" data-i18n="modelAuto">อัตโนมัติ (แนะนำ)</button>
+                <button class="pill" data-model="linear" data-i18n="modelLinear">เชิงเส้น</button>
+                <button class="pill" data-model="quadratic" data-i18n="modelQuad">กำลังสอง</button>
+                <button class="pill" data-model="exponential" data-i18n="modelExp">เอ็กซ์โปเนนเชียล</button>
+                <button class="pill" data-model="sinusoidal" data-i18n="modelSine">ไซน์</button>
+              </div>
+            </div>
+
+            <div id="eqBannerSlot"></div>
+
+            <div class="plot-options">
+              <label class="check-label">
+                <input type="checkbox" id="optArea" checked>
+                <span data-i18n="optArea">แรเงาพื้นที่ใต้กราฟ ∫y dx</span>
+              </label>
+              <label class="check-label">
+                <input type="checkbox" id="optConnect">
+                <span data-i18n="optConnect">ลากเส้นเชื่อมจุด</span>
+              </label>
+              <label class="check-label">
+                <input type="checkbox" id="optLabels">
+                <span data-i18n="optLabels">แสดงค่าจุด</span>
+              </label>
+              <label class="check-label">
+                <input type="checkbox" id="optResid">
+                <span data-i18n="optResid">แสดงกราฟค่าคลาดเคลื่อน (Residuals)</span>
+              </label>
+              <div style="margin-left:auto;display:flex;align-items:center;gap:6px">
+                <input class="input" id="customTitleInput" style="width:220px;padding:4px 8px;font-size:12px" placeholder="Custom plot title...">
+              </div>
+            </div>
+
+            <div class="plot-stage" id="mainPlotStage">
+              <div id="mainPlotContainer"></div>
+              <div class="plot-tooltip" id="plotTooltip"></div>
+            </div>
+
+            <div id="overviewResidWrap" style="margin-top:12px;display:none">
+              <h3 class="card-title" style="font-size:13px;margin-bottom:6px" data-i18n="residChartTitle">กราฟค่าคลาดเคลื่อน (Residual = y − ŷ)</h3>
+              <div class="plot-stage" id="overviewResidContainer"></div>
+            </div>
+
+            <div class="export-bar">
+              <div style="font-size:12px;color:var(--text-subtle)" id="detectedMetaHint"></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn btn-sm" id="btnExportSvg" data-i18n="exportSvg">ส่งออก SVG</button>
+                <button class="btn btn-sm" id="btnExportDualSvg" style="display:none" data-i18n="exportDualSvg">ส่งออก Dual-Y SVG</button>
+                <button class="btn btn-sm" id="btnExportPng" data-i18n="exportPng">ส่งออก PNG</button>
+                <button class="btn btn-sm btn-primary" id="btnExportCsvQuick" data-i18n="exportCsv">ส่งออก CSV รายงาน</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="overviewDualYCard" style="display:none">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Dual-Y Comparison Plot (Y1 &amp; Y2)</h2>
+                <p class="card-subtitle" id="dualYSub">Left Axis (Blue) vs Right Axis (Orange)</p>
+              </div>
+              <button class="btn btn-sm" id="btnExportDualSvg2">Export Dual-Y SVG</button>
+            </div>
+            <div class="plot-stage" id="overviewDualYContainer"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Physics, Curve Fitting & Calculus -->
+    <section class="tab-panel" id="tab-physics">
+      <div class="stack" id="physicsContent"></div>
+    </section>
+
+    <!-- TAB 2.5: Laser & Optics -->
+    <section class="tab-panel" id="tab-laser">
+      <div class="stack" id="laserContent"></div>
+    </section>
+
+    <!-- TAB 3: Electrical & AC/DC -->
+    <section class="tab-panel" id="tab-electrical">
+      <div class="stack" id="electricalContent"></div>
+    </section>
+
+    <!-- TAB 4: Calculus Table & Lab Report Builder -->
+    <section class="tab-panel" id="tab-report">
+      <div class="stack">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" data-i18n="calcTableTitle">ตารางผลการวิเคราะห์รายจุด (Calculus Report)</h2>
+              <p class="card-subtitle">ผลคำนวณตรงตามอัลกอริทึม <code>export_calculus_analysis()</code> ใน C++</p>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btnExportCsvTab" data-i18n="exportCsv">ส่งออก CSV รายงาน</button>
+          </div>
+          <div class="report-table-wrap" id="calculusTableWrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" data-i18n="reportBuilderTitle">จัดทำรายงานปฏิบัติการ (Lab Report)</h2>
+              <p class="card-subtitle">กรอกรายละเอียดแล้วกด "พิมพ์ / บันทึก PDF" เพื่อส่งงานเป็นเอกสาร A4</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-soft btn-sm" id="btnAutoSummary" data-i18n="autoGenerate">สร้างคำสรุปอัตโนมัติ</button>
+              <button class="btn btn-primary btn-sm" id="btnPrintTab" data-i18n="printReport">พิมพ์ / บันทึก PDF</button>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label data-i18n="expName">ชื่อการทดลอง</label>
+              <input class="input" id="repTitle" placeholder="เช่น การทดลองที่ 2 กฎการเคลื่อนที่ของนิวตัน">
+            </div>
+            <div class="form-field">
+              <label data-i18n="studentName">ชื่อ–สกุล / รหัสนักศึกษา</label>
+              <input class="input" id="repStudent" placeholder="ชื่อ นามสกุล (รหัสนักศึกษา)">
+            </div>
+            <div class="form-field">
+              <label data-i18n="labGroup">กลุ่ม / ตอนเรียน</label>
+              <input class="input" id="repGroup" placeholder="Section 1 / Group A">
+            </div>
+            <div class="form-field">
+              <label data-i18n="labDate">วันที่ทำการทดลอง</label>
+              <input class="input" type="date" id="repDate">
+            </div>
+            <div class="form-field full">
+              <label data-i18n="labObjective">วัตถุประสงค์ / สมมติฐาน</label>
+              <textarea class="textarea" id="repObjective" rows="2" placeholder="เพื่อศึกษาความสัมพันธ์ระหว่าง..."></textarea>
+            </div>
+            <div class="form-field full">
+              <label data-i18n="labConclusion">สรุปและอภิปรายผล</label>
+              <textarea class="textarea" id="repConclusion" rows="5"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="print-only" id="printReportArea"></div>
+  </main>
+
+  <!-- Modal: Sample Datasets -->
+  <div class="modal-backdrop" id="modalSamples">
+    <div class="modal">
+      <h3 class="modal-title" data-i18n="loadSample">ตัวอย่างแล็บ</h3>
+      <p class="modal-desc">เลือกชุดข้อมูลตัวอย่างเพื่อทดลองฟีเจอร์การวิเคราะห์ฟิสิกส์ เลเซอร์ แคลคูลัส และไฟฟ้า</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+        <button class="pill active" data-sample-filter="all">ทั้งหมด</button>
+        <button class="pill" data-sample-filter="physics">ฟิสิกส์</button>
+        <button class="pill" data-sample-filter="laser">เลเซอร์</button>
+        <button class="pill" data-sample-filter="electrical">ไฟฟ้า</button>
+      </div>
+      <div class="sample-list" id="sampleList"></div>
+      <div style="margin-top:14px;text-align:right">
+        <button class="btn" data-close-modal="modalSamples" data-i18n="cancel">ยกเลิก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Paste CSV / TSV -->
+  <div class="modal-backdrop" id="modalPaste">
+    <div class="modal">
+      <h3 class="modal-title" data-i18n="pasteModalTitle">วางข้อมูลจาก Excel / Google Sheets / CSV</h3>
+      <p class="modal-desc" data-i18n="pasteModalHint">รองรับตัวคั่นด้วยจุลภาค (,), แท็บ (Tab) หรือเว้นวรรค (Space) บรรทัดแรกสามารถเป็นชื่อหัวตารางได้</p>
+      <textarea class="textarea mono" id="pasteTextarea" rows="10" placeholder="t,vel&#10;0.0,1.2&#10;0.5,2.2&#10;1.0,3.3"></textarea>
+      <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px">
+        <button class="btn" data-close-modal="modalPaste" data-i18n="cancel">ยกเลิก</button>
+        <button class="btn btn-primary" id="btnApplyPaste" data-i18n="applyPaste">นำข้อมูลเข้าตาราง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Save Session -->
+  <div class="modal-backdrop" id="modalSave">
+    <div class="modal">
+      <h3 class="modal-title" data-i18n="saveSession">บันทึกแล็บ</h3>
+      <p class="modal-desc">บันทึกข้อมูลไว้ในเบราว์เซอร์ (LocalStorage) บนเครื่องของคุณเท่านั้น</p>
+      <input class="input" id="saveNameInput" style="width:100%" placeholder="ตั้งชื่อแล็บ...">
+      <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px">
+        <button class="btn" data-close-modal="modalSave" data-i18n="cancel">ยกเลิก</button>
+        <button class="btn btn-primary" id="btnConfirmSave" data-i18n="saveSession">บันทึกแล็บ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Saved Sessions -->
+  <div class="modal-backdrop" id="modalSaved">
+    <div class="modal">
+      <h3 class="modal-title" data-i18n="savedSessions">แล็บที่บันทึกไว้</h3>
+      <p class="modal-desc">คลิกเพื่อเปิด หรือลบรายการแล็บที่บันทึกไว้ในเครื่อง</p>
+      <div class="stack" id="savedList" style="gap:8px"></div>
+      <div style="margin-top:14px;text-align:right">
+        <button class="btn" data-close-modal="modalSaved" data-i18n="cancel">ยกเลิก</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

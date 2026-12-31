@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1d4ed8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Physics Lab Suite + Gemini AI</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="stylesheet" href="css/hub.css">
+  <link rel="stylesheet" href="css/gemini.css">
+</head>
+<body>
+  <!-- Unified Top Switcher Bar -->
+  <header class="hub-bar">
+    <div class="hub-brand" id="brandHome" title="Back to Home">
+      <div class="hub-logo">PL</div>
+      <span>Physics Lab Suite</span>
+    </div>
+
+    <div class="switcher" role="tablist" aria-label="Workspace Switcher">
+      <button class="sw-btn active" data-view="home" id="swHome">🏠 <span data-k="navHome">หน้าหลัก</span></button>
+      <button class="sw-btn" data-view="simulator" id="swSim">🧪 <span data-k="navSim">Simulation (RK4)</span></button>
+      <button class="sw-btn" data-view="analyzer" id="swAna">📊 <span data-k="navAna">Lab Data Analyzer</span></button>
+    </div>
+
+    <div class="hub-actions">
+      <button class="hub-icon-btn lan-pill" id="btnOpenLan" title="Connect Mobile / Tablet (LAN)">📱 <span class="hide-xs">LAN</span></button>
+      <button class="hub-icon-btn gemini-pill" id="btnOpenGemini" title="Open Gemini AI Assistant">✨ Gemini</button>
+      <button class="hub-icon-btn" id="btnLang" title="Toggle TH / EN">TH</button>
+      <button class="hub-icon-btn" id="btnTheme" title="Toggle Light / Dark">🌙</button>
+    </div>
+  </header>
+
+  <!-- Main Multi-View Stage -->
+  <main class="hub-stage">
+    <!-- View 1: Mode Picker / Home Hub -->
+    <section class="hub-pane active" id="pane-home">
+      <div class="home-scroll">
+        <div class="home-wrap">
+          <div class="home-hero">
+            <div class="home-kicker">LOCALHOST · PRIVATE · ALL-IN-ONE</div>
+            <h1 data-k="heroTitle">เลือกส่วนการทำงานที่ต้องการ</h1>
+            <p data-k="heroSub">รวมเครื่องมือจำลองการทดลองทางฟิสิกส์ (RK4) และตัววิเคราะห์กราฟ/รายงานแล็บไว้ในหน้าเว็บเดียว ส่งข้อมูลระหว่างกันได้ในคลิกเดียว</p>
+          </div>
+
+          <div class="portal-grid">
+            <!-- Card 1: Simulation -->
+            <div class="portal-card sim" data-open="simulator">
+              <div>
+                <div class="portal-head">
+                  <div class="portal-icon sim">RK4</div>
+                  <div>
+                    <h2 data-k="simTitle">Physics Simulation Lab</h2>
+                    <div class="portal-tag">17 Modes · E&amp;M · Mechanics · Thermo · Modern</div>
+                  </div>
+                </div>
+                <p class="portal-desc" data-k="simDesc">จำลองค่าการทดลองครบ 4 หมวด (RK4 / FTCS / Analytical) เพื่อสร้างข้อมูลส่งเข้า Lab Data Analyzer</p>
+                <ul class="portal-list" id="simBullets">
+                  <li>ไฟฟ้า &amp; E&amp;M: RLC AC, Lorentz 3D, RC/RL, Bode Sweep</li>
+                  <li>กลศาสตร์ &amp; ของไหล: Projectile, Pendulum, Driven SHM, Orbital, Collision, Torricelli</li>
+                  <li>เทอร์โมไดนามิกส์: Cooling, 1D Heat Diffusion, Ideal Gas P–V</li>
+                  <li>คลื่น แสง &amp; สมัยใหม่: Double-Slit, Standing Wave, Decay, Photoelectric</li>
+                </ul>
+              </div>
+              <button class="portal-cta sim" data-k="simCta">เข้าสู่โหมด Simulation →</button>
+            </div>
+
+            <!-- Card 2: Lab Data Analyzer -->
+            <div class="portal-card ana" data-open="analyzer">
+              <div>
+                <div class="portal-head">
+                  <div class="portal-icon ana">fx</div>
+                  <div>
+                    <h2 data-k="anaTitle">Lab Data Analyzer</h2>
+                    <div class="portal-tag">Curve Fit · Calculus · AC/DC · Report</div>
+                  </div>
+                </div>
+                <p class="portal-desc" data-k="anaDesc">นำเข้าตารางผลแล็บ (CSV/Excel หรือจาก Simulation) เพื่อวาดกราฟ หาสมการ ตีความทางสถิติ และออกรายงาน PDF</p>
+                <ul class="portal-list" id="anaBullets">
+                  <li>Curve Fitting: Linear, Quadratic, Exponential, Sinusoidal</li>
+                  <li>อินทิเกรตพื้นที่ใต้กราฟ ∫ₐᵇ y dx และอนุพันธ์ dy/dx</li>
+                  <li>แยกหมวดวิเคราะห์ไฟฟ้า: RMS, P/S/Q, PF, Phase, |Z|</li>
+                  <li>ส่งออก SVG / Dual-Y / PNG / CSV และพิมพ์รายงาน A4</li>
+                </ul>
+              </div>
+              <button class="portal-cta ana" data-k="anaCta">เข้าสู่โหมด Lab Data Analyzer →</button>
+            </div>
+          </div>
+
+          <div class="workflow-strip">
+            <span class="wf-step"><span class="wf-num">1</span> <span data-k="wf1">สร้างข้อมูลใน Simulation</span></span>
+            <span>→</span>
+            <span class="wf-step"><span class="wf-num">2</span> <span data-k="wf2">กด “ส่งเข้า Lab Analyzer”</span></span>
+            <span>→</span>
+            <span class="wf-step"><span class="wf-num">3</span> <span data-k="wf3">วิเคราะห์กราฟ สถิติ อินทิเกรต และพิมพ์รายงาน</span></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View 2: Embedded Simulator (kept alive) -->
+    <section class="hub-pane" id="pane-simulator">
+      <iframe id="frameSimulator" src="apps/simulator/index.html?embedded=1" title="Physics II Simulator"></iframe>
+    </section>
+
+    <!-- View 3: Embedded Lab Data Analyzer (kept alive) -->
+    <section class="hub-pane" id="pane-analyzer">
+      <iframe id="frameAnalyzer" src="apps/analyzer/index.html?embedded=1" title="Lab Data Analyzer"></iframe>
+    </section>
+  </main>
+
+  <div class="hub-toast" id="hubToast"></div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav" aria-label="Mobile Navigation">
+    <button class="mnav-btn active" data-view="home" id="mnavHome"><span class="mnav-ico">🏠</span><span>หน้าหลัก</span></button>
+    <button class="mnav-btn" data-view="simulator" id="mnavSim"><span class="mnav-ico">🧪</span><span>Simulation</span></button>
+    <button class="mnav-btn" data-view="analyzer" id="mnavAna"><span class="mnav-ico">📊</span><span>Analyzer</span></button>
+    <button class="mnav-btn gemini-mnav" id="mnavGemini"><span class="mnav-ico">✨</span><span>Gemini</span></button>
+  </nav>
+
+  <!-- Gemini AI Assistant Drawer -->
+  <div class="gem-backdrop" id="gemBackdrop"></div>
+  <aside class="gem-drawer" id="gemDrawer" aria-label="Gemini Physics Lab Assistant">
+    <div class="gem-header">
+      <div class="gem-title-wrap">
+        <div class="gem-spark">✨</div>
+        <div>
+          <h2 class="gem-title">Gemini Physics AI</h2>
+          <div class="gem-sub">Multimodal · Voice · Live Lab Context</div>
+        </div>
+      </div>
+      <div class="gem-head-actions">
+        <button class="hub-icon-btn" id="gemSettingsBtn" title="API Key &amp; Model">⚙️</button>
+        <button class="hub-icon-btn" id="gemCloseBtn" title="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="gem-settings-panel" id="gemSettingsPanel">
+      <div class="gem-field">
+        <label>Gemini API Key (บันทึกในเครื่องนี้เท่านั้น / Google AI Studio)</label>
+        <input class="gem-input" id="gemApiKeyInput" type="password" placeholder="AIza...">
+      </div>
+      <div class="gem-field">
+        <label>Model</label>
+        <select class="gem-select" id="gemModelSelect">
+          <option value="gemini-2.5-flash">gemini-2.5-flash (แนะนำ · เร็ว)</option>
+          <option value="gemini-2.5-pro">gemini-2.5-pro (วิเคราะห์ลึก)</option>
+          <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+        </select>
+      </div>
+      <button class="gem-send-btn" id="gemSaveSettingsBtn" style="width:100%">บันทึกการตั้งค่า</button>
+    </div>
+
+    <div class="gem-ctx-bar">
+      <span class="gem-ctx-pill">🔗 <span id="gemCtxLabel">พร้อมอ่านข้อมูลหน้าจอ</span></span>
+      <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer">
+        <input type="checkbox" id="gemCtxToggle" checked> แนบค่าจากหน้าจอ
+      </label>
+    </div>
+
+    <div class="gem-chips">
+      <button class="gem-chip" data-prompt="อธิบายทฤษฎีและสมการของโหมด/ข้อมูลที่เปิดอยู่ตอนนี้">📖 อธิบายทฤษฎีนี้</button>
+      <button class="gem-chip" data-prompt="ช่วยตีความผลลัพธ์ สมการ Curve Fit และค่า R² ที่ได้">📈 ตีความกราฟ &amp; R²</button>
+      <button class="gem-chip" data-prompt="ช่วยเขียนสรุปผลการทดลอง (Discussion &amp; Conclusion) สำหรับรายงานแล็บ">📝 สรุปผลรายงาน</button>
+      <button class="gem-chip" data-prompt="แนะนำพารามิเตอร์ที่ทำให้เห็นปรากฏการณ์เด่นชัด เช่น Resonance หรือ Critical Damping">🎛️ แนะนำพารามิเตอร์</button>
+    </div>
+
+    <div class="gem-messages" id="gemMessages"></div>
+
+    <div class="gem-composer">
+      <div class="gem-attach-preview" id="gemAttachPreview">
+        <img id="gemAttachImg" alt="Attachment">
+        <span id="gemAttachName" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+        <button class="gem-mini-btn" id="gemRemoveAttach">ลบ</button>
+      </div>
+      <div class="gem-input-row">
+        <input type="file" id="gemFileInput" accept="image/*" capture="environment" hidden>
+        <button class="gem-tool-btn" id="gemImgBtn" title="ถ่ายรูป / อัปโหลดรูปแล็บ">📷</button>
+        <button class="gem-tool-btn" id="gemVoiceBtn" title="พูดเพื่อพิมพ์">🎤</button>
+        <textarea class="gem-textarea" id="gemInput" rows="1" placeholder="ถาม Gemini เรื่องฟิสิกส์หรือผลแล็บ..."></textarea>
+        <button class="gem-send-btn" id="gemSendBtn">ส่ง</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- LAN / Mobile Connect Modal -->
+  <div class="lan-modal-wrap" id="lanModalWrap">
+    <div class="lan-modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h3 style="margin:0;font-size:17px">📱 เปิดบนมือถือ / แท็บเล็ต</h3>
+        <button class="hub-icon-btn" id="lanCloseBtn">✕</button>
+      </div>
+      <p style="margin:0;font-size:13px;color:var(--text-muted)">
+        เชื่อมต่อมือถือหรือแท็บเล็ตเข้า <strong>Wi-Fi เดียวกัน</strong> แล้วเปิดลิงก์ด้านล่าง (สามารถกด Add to Home Screen เป็นแอปได้):
+      </p>
+      <div class="lan-url-list" id="lanUrlList"></div>
+      <div style="font-size:12px;color:var(--text-subtle);line-height:1.5">
+        💡 หากใช้คนละเน็ต (นอกบ้าน): สามารถรัน <code>cloudflared tunnel --url http://127.0.0.1:3456</code> หรืออัปโหลดโฟลเดอร์ขึ้น Cloudflare Pages / Vercel / GitHub Pages ได้ทันที
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PREFS_KEY = 'physics_lab_suite_prefs_v1';
+    const state = { view: 'home', lang: 'th', theme: 'light' };
+
+    const TEXT = {
+      th: {
+        navHome: 'หน้าหลัก',
+        navSim: 'Simulation (RK4)',
+        navAna: 'Lab Data Analyzer',
+        heroTitle: 'เลือกส่วนการทำงานที่ต้องการ',
+        heroSub: 'รวมเครื่องมือจำลองการทดลองทางฟิสิกส์ (RK4) และตัววิเคราะห์กราฟ/รายงานแล็บไว้ในหน้าเว็บเดียว ส่งข้อมูลระหว่างกันได้ในคลิกเดียว',
+        simTitle: 'Physics Simulation Lab',
+        simDesc: 'จำลองค่าการทดลองครบ 17 โหมดใน 4 หมวด (RK4 / FTCS / Analytical) เพื่อสร้างข้อมูลส่งเข้า Lab Data Analyzer',
+        simCta: 'เข้าสู่โหมด Simulation →',
+        anaTitle: 'Lab Data Analyzer',
+        anaDesc: 'นำเข้าตารางผลแล็บ (CSV/Excel หรือจาก Simulation) เพื่อวาดกราฟ หาสมการ ตีความทางสถิติ และออกรายงาน PDF',
+        anaCta: 'เข้าสู่โหมด Lab Data Analyzer →',
+        wf1: 'สร้างข้อมูลใน Simulation',
+        wf2: 'กด “ส่งเข้า Lab Analyzer”',
+        wf3: 'วิเคราะห์กราฟ สถิติ อินทิเกรต และพิมพ์รายงาน',
+        simBullets: [
+          'ไฟฟ้า & E&M: RLC AC, Lorentz 3D, RC/RL, Bode Sweep',
+          'กลศาสตร์ & ของไหล: Projectile, Pendulum, Driven SHM, Orbital, Collision, Torricelli',
+          'เทอร์โมไดนามิกส์: Cooling, 1D Heat Diffusion, Ideal Gas P–V',
+          'คลื่น แสง & สมัยใหม่: Double-Slit, Standing Wave, Decay, Photoelectric',
+        ],
+        anaBullets: [
+          'Curve Fitting: Linear, Quadratic, Exponential, Sinusoidal',
+          'อินทิเกรตพื้นที่ใต้กราฟ ∫ₐᵇ y dx และอนุพันธ์ dy/dx',
+          'แยกหมวดวิเคราะห์ไฟฟ้า: RMS, P/S/Q, PF, Phase, |Z|',
+          'ส่งออก SVG / Dual-Y / PNG / CSV และพิมพ์รายงาน A4',
+        ],
+      },
+      en: {
+        navHome: 'Home',
+        navSim: 'Simulation (RK4)',
+        navAna: 'Lab Data Analyzer',
+        heroTitle: 'Choose Your Workspace',
+        heroSub: 'Unified Physics II RK4 numerical simulator and Lab Data Analyzer in one localhost app — with instant in-memory data handoff.',
+        simTitle: 'Physics Simulation Lab',
+        simDesc: 'Simulate 17 physics experiments across 4 domains (RK4 / FTCS / Analytical) and feed straight into Lab Data Analyzer.',
+        simCta: 'Open Simulation →',
+        anaTitle: 'Lab Data Analyzer',
+        anaDesc: 'Import lab tables (CSV/Excel or straight from Simulation) to plot graphs, fit equations, compute statistics, and export PDF reports.',
+        anaCta: 'Open Lab Data Analyzer →',
+        wf1: 'Simulate dataset (17 modes)',
+        wf2: 'Click “Send to Lab Analyzer”',
+        wf3: 'Fit curves, integrate, inspect AC/DC & print report',
+        simBullets: [
+          'E&M: RLC AC, Lorentz 3D, RC/RL, Bode Sweep',
+          'Mechanics & Fluids: Projectile, Pendulum, Driven SHM, Orbital, Collision, Torricelli',
+          'Thermodynamics: Cooling, 1D Heat Diffusion, Ideal Gas P–V',
+          'Waves, Optics & Modern: Double-Slit, Standing Wave, Decay, Photoelectric',
+        ],
+        anaBullets: [
+          'Curve Fitting: Linear, Quadratic, Exponential, Sinusoidal',
+          'Bounded area integral ∫ₐᵇ y dx & derivative dy/dx',
+          'Dedicated Electrical tab: RMS, P/S/Q, PF, Phase, |Z|',
+          'Export SVG / Dual-Y / PNG / CSV & print A4 PDF report',
+        ],
+      },
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const frameSim = $('frameSimulator');
+    const frameAna = $('frameAnalyzer');
+
+    function toast(msg) {
+      const el = $('hubToast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function loadPrefs() {
+      try {
+        const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+        if (p.lang === 'th' || p.lang === 'en') state.lang = p.lang;
+        if (p.theme === 'dark' || p.theme === 'light') state.theme = p.theme;
+      } catch {}
+    }
+
+    function savePrefs() {
+      try {
+        localStorage.setItem(PREFS_KEY, JSON.stringify({ lang: state.lang, theme: state.theme }));
+      } catch {}
+    }
+
+    function broadcastPrefs() {
+      const payload = { type: 'suite-prefs', theme: state.theme, lang: state.lang };
+      frameSim.contentWindow?.postMessage(payload, window.location.origin);
+      frameAna.contentWindow?.postMessage(payload, window.location.origin);
+    }
+
+    function applyUi() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.documentElement.setAttribute('lang', state.lang);
+      $('btnTheme').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+      $('btnLang').textContent = state.lang.toUpperCase();
+
+      const d = TEXT[state.lang];
+      document.querySelectorAll('[data-k]').forEach((el) => {
+        const key = el.getAttribute('data-k');
+        if (d[key]) el.textContent = d[key];
+      });
+      $('simBullets').innerHTML = d.simBullets.map((x) => `<li>${x}</li>`).join('');
+      $('anaBullets').innerHTML = d.anaBullets.map((x) => `<li>${x}</li>`).join('');
+    }
+
+    function setView(view, updateHash = true) {
+      if (!['home', 'simulator', 'analyzer'].includes(view)) view = 'home';
+      state.view = view;
+      document.querySelectorAll('.sw-btn, .mnav-btn[data-view]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.view === view);
+      });
+      document.querySelectorAll('.hub-pane').forEach((p) => {
+        p.classList.toggle('active', p.id === `pane-${view}`);
+      });
+      if (updateHash) history.replaceState(null, '', view === 'home' ? '#' : `#${view}`);
+    }
+
+    // Wait queue if Analyzer iframe hasn't finished loading when data is sent
+    let pendingImport = null;
+    let anaReady = false;
+
+    function deliverToAnalyzer(csv, filename) {
+      setView('analyzer');
+      if (anaReady && frameAna.contentWindow) {
+        frameAna.contentWindow.postMessage({ type: 'load-csv', csv, filename }, window.location.origin);
+        toast(state.lang === 'th' ? `นำเข้า ${filename} เข้าสู่ Lab Analyzer แล้ว` : `Loaded ${filename} in Lab Analyzer`);
+      } else {
+        pendingImport = { csv, filename };
+      }
+    }
+
+    window.addEventListener('message', (e) => {
+      if (e.origin !== window.location.origin) return;
+      const msg = e.data;
+      if (!msg || typeof msg !== 'object') return;
+
+      if (msg.type === 'analyzer-ready') {
+        anaReady = true;
+        broadcastPrefs();
+        if (pendingImport) {
+          const { csv, filename } = pendingImport;
+          pendingImport = null;
+          deliverToAnalyzer(csv, filename);
+        }
+      } else if (msg.type === 'simulator-ready') {
+        broadcastPrefs();
+      } else if (msg.type === 'send-to-analyzer') {
+        deliverToAnalyzer(msg.csv, msg.filename || 'simulated.csv');
+      } else if (msg.type === 'switch-view') {
+        setView(msg.view);
+      }
+    });
+
+    // Bind UI
+    $('brandHome').addEventListener('click', () => setView('home'));
+    document.querySelectorAll('.sw-btn, .mnav-btn[data-view]').forEach((btn) => {
+      btn.addEventListener('click', () => setView(btn.dataset.view));
+    });
+    document.querySelectorAll('[data-open]').forEach((card) => {
+      card.addEventListener('click', () => setView(card.dataset.open));
+    });
+    $('btnLang').addEventListener('click', () => {
+      state.lang = state.lang === 'th' ? 'en' : 'th';
+      savePrefs();
+      applyUi();
+      broadcastPrefs();
+    });
+    $('btnTheme').addEventListener('click', () => {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      savePrefs();
+      applyUi();
+      broadcastPrefs();
+    });
+
+    // Sync preferences once iframes finish loading
+    frameSim.addEventListener('load', broadcastPrefs);
+    frameAna.addEventListener('load', broadcastPrefs);
+
+    // Boot
+    loadPrefs();
+    applyUi();
+    const initialHash = (window.location.hash || '').replace('#', '');
+    if (initialHash === 'simulator' || initialHash === 'analyzer') {
+      setView(initialHash, false);
+    }
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+  <script src="js/gemini-assistant.js"></script>
+</body>
+</html>

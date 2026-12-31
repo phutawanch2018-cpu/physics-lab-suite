@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Physics Simulation Lab — 26-Mode Workbench</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">RK4</div>
+        <div>
+          <h1 class="brand-title" id="appTitle">Physics Simulation Lab</h1>
+          <p class="brand-sub" id="appSub">26 โหมดจำลองทางฟิสิกส์ (RK4 / FD / 3D SVG) · ส่งข้อมูลเข้า Lab Analyzer</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <a class="btn btn-blue" href="../../index.html#analyzer" target="_top" id="linkOpenAnalyzer">📊 เปิด Lab Analyzer</a>
+        <button class="btn" id="btnLang" title="Toggle TH / EN">TH</button>
+        <button class="btn" id="btnTheme" title="Toggle Light / Dark">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="mode-bar">
+    <div class="mode-inner" id="modeBar"></div>
+  </nav>
+
+  <main class="main">
+    <div class="layout">
+      <aside class="card">
+        <div class="card-header" style="margin-bottom:8px">
+          <div>
+            <h2 class="card-title" id="modeHeading">1. Driven Series RLC</h2>
+            <p class="card-sub" id="modeDesc"></p>
+          </div>
+        </div>
+        <div class="preset-row" id="presetRow"></div>
+        <form id="paramForm"></form>
+        <div style="margin-top:14px;display:flex;gap:8px">
+          <button class="btn btn-primary" style="flex:1;justify-content:center" id="btnRun">▶ รันจำลอง</button>
+        </div>
+      </aside>
+
+      <section class="stack">
+        <div id="errorSlot"></div>
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div class="handoff-bar">
+          <div>
+            <div class="handoff-title">ส่งข้อมูลเข้า Lab Analyzer โดยตรง</div>
+            <div class="handoff-sub" id="rowInfoSub">เลือกชุดคอลัมน์แล้วส่งไปวิเคราะห์สมการกราฟ / อินทิเกรต / AC-DC ต่อได้ทันที</div>
+          </div>
+          <div class="export-controls">
+            <select class="select" id="exportSelect" style="width:auto;min-width:170px"></select>
+            <button class="btn btn-blue" id="btnSendAnalyzer">ส่งเข้า Lab Analyzer →</button>
+            <button class="btn" id="btnDownloadCsv">⬇ CSV</button>
+            <button class="btn" id="btnCopyCsv">คัดลอก</button>
+          </div>
+        </div>
+
+        <div id="chartsArea" class="stack"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="previewTitle">ตัวอย่างข้อมูลที่สร้างได้ (CSV Preview)</h2>
+              <p class="card-sub" id="previewSub"></p>
+            </div>
+            <button class="btn btn-sm" id="btnDownloadFull">⬇ Download Selected</button>
+          </div>
+          <div class="table-wrap" id="previewTableWrap"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

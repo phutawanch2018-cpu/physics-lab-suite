@@ -1,0 +1,2 @@
+cd /d "C:\Users\Phutawan\.gemini\antigravity\scratch\physics-lab-suite"
+node server.js
