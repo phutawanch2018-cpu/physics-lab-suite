@@ -1,5 +1,9 @@
 <!DOCTYPE html>
 <html lang="th" data-theme="light">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex/dist/contrib/auto-render.min.js"></script>
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -12,6 +16,7 @@
   <link rel="stylesheet" href="css/hub.css">
   <link rel="stylesheet" href="css/gemini.css">
 </head>
+
 <body>
   <!-- Unified Top Switcher Bar -->
   <header class="hub-bar">
@@ -28,7 +33,8 @@
     </div>
 
     <div class="hub-actions">
-      <button class="hub-icon-btn lan-pill" id="btnOpenLan" title="Connect Mobile / Tablet (LAN)">📱 <span class="hide-xs">LAN</span></button>
+      <button class="hub-icon-btn lan-pill" id="btnOpenLan" title="Connect Mobile / Tablet (LAN)">📱 <span
+          class="hide-xs">LAN</span></button>
       <button class="hub-icon-btn gemini-pill" id="btnOpenGemini" title="Open Gemini AI Assistant">✨ Gemini</button>
       <button class="hub-icon-btn" id="btnLang" title="Toggle TH / EN">TH</button>
       <button class="hub-icon-btn" id="btnTheme" title="Toggle Light / Dark">🌙</button>
@@ -44,7 +50,8 @@
           <div class="home-hero">
             <div class="home-kicker">LOCALHOST · PRIVATE · ALL-IN-ONE</div>
             <h1 data-k="heroTitle">เลือกส่วนการทำงานที่ต้องการ</h1>
-            <p data-k="heroSub">รวมเครื่องมือจำลองการทดลองทางฟิสิกส์ (RK4) และตัววิเคราะห์กราฟ/รายงานแล็บไว้ในหน้าเว็บเดียว ส่งข้อมูลระหว่างกันได้ในคลิกเดียว</p>
+            <p data-k="heroSub">รวมเครื่องมือจำลองการทดลองทางฟิสิกส์ (RK4)
+              และตัววิเคราะห์กราฟ/รายงานแล็บไว้ในหน้าเว็บเดียว ส่งข้อมูลระหว่างกันได้ในคลิกเดียว</p>
           </div>
 
           <div class="portal-grid">
@@ -58,7 +65,8 @@
                     <div class="portal-tag">17 Modes · E&amp;M · Mechanics · Thermo · Modern</div>
                   </div>
                 </div>
-                <p class="portal-desc" data-k="simDesc">จำลองค่าการทดลองครบ 4 หมวด (RK4 / FTCS / Analytical) เพื่อสร้างข้อมูลส่งเข้า Lab Data Analyzer</p>
+                <p class="portal-desc" data-k="simDesc">จำลองค่าการทดลองครบ 4 หมวด (RK4 / FTCS / Analytical)
+                  เพื่อสร้างข้อมูลส่งเข้า Lab Data Analyzer</p>
                 <ul class="portal-list" id="simBullets">
                   <li>ไฟฟ้า &amp; E&amp;M: RLC AC, Lorentz 3D, RC/RL, Bode Sweep</li>
                   <li>กลศาสตร์ &amp; ของไหล: Projectile, Pendulum, Driven SHM, Orbital, Collision, Torricelli</li>
@@ -79,7 +87,8 @@
                     <div class="portal-tag">Curve Fit · Calculus · AC/DC · Report</div>
                   </div>
                 </div>
-                <p class="portal-desc" data-k="anaDesc">นำเข้าตารางผลแล็บ (CSV/Excel หรือจาก Simulation) เพื่อวาดกราฟ หาสมการ ตีความทางสถิติ และออกรายงาน PDF</p>
+                <p class="portal-desc" data-k="anaDesc">นำเข้าตารางผลแล็บ (CSV/Excel หรือจาก Simulation) เพื่อวาดกราฟ
+                  หาสมการ ตีความทางสถิติ และออกรายงาน PDF</p>
                 <ul class="portal-list" id="anaBullets">
                   <li>Curve Fitting: Linear, Quadratic, Exponential, Sinusoidal</li>
                   <li>อินทิเกรตพื้นที่ใต้กราฟ ∫ₐᵇ y dx และอนุพันธ์ dy/dx</li>
@@ -92,11 +101,14 @@
           </div>
 
           <div class="workflow-strip">
-            <span class="wf-step"><span class="wf-num">1</span> <span data-k="wf1">สร้างข้อมูลใน Simulation</span></span>
+            <span class="wf-step"><span class="wf-num">1</span> <span data-k="wf1">สร้างข้อมูลใน
+                Simulation</span></span>
             <span>→</span>
-            <span class="wf-step"><span class="wf-num">2</span> <span data-k="wf2">กด “ส่งเข้า Lab Analyzer”</span></span>
+            <span class="wf-step"><span class="wf-num">2</span> <span data-k="wf2">กด “ส่งเข้า Lab
+                Analyzer”</span></span>
             <span>→</span>
-            <span class="wf-step"><span class="wf-num">3</span> <span data-k="wf3">วิเคราะห์กราฟ สถิติ อินทิเกรต และพิมพ์รายงาน</span></span>
+            <span class="wf-step"><span class="wf-num">3</span> <span data-k="wf3">วิเคราะห์กราฟ สถิติ อินทิเกรต
+                และพิมพ์รายงาน</span></span>
           </div>
 
           <!-- Quick Card 3: Schedule & Google Calendar -->
@@ -105,9 +117,11 @@
               <div class="portal-icon" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">📅</div>
               <div style="flex:1">
                 <h2 data-k="schedTitle">ตารางเรียน ตารางสอบ &amp; Google Calendar</h2>
-                <div class="portal-tag" data-k="schedDesc">นับถอยหลังวันสอบ · เพิ่มลง Google Calendar ในคลิกเดียว · ฝังปฏิทินสด · ส่งออก .ics</div>
+                <div class="portal-tag" data-k="schedDesc">นับถอยหลังวันสอบ · เพิ่มลง Google Calendar ในคลิกเดียว ·
+                  ฝังปฏิทินสด · ส่งออก .ics</div>
               </div>
-              <button class="portal-cta" style="width:auto;background:#d97706" data-k="schedCta">เปิดตารางเรียน/สอบ →</button>
+              <button class="portal-cta" style="width:auto;background:#d97706" data-k="schedCta">เปิดตารางเรียน/สอบ
+                →</button>
             </div>
           </div>
         </div>
@@ -134,10 +148,14 @@
 
   <!-- Mobile Bottom Navigation -->
   <nav class="mobile-nav" aria-label="Mobile Navigation">
-    <button class="mnav-btn active" data-view="home" id="mnavHome"><span class="mnav-ico">🏠</span><span>หน้าหลัก</span></button>
-    <button class="mnav-btn" data-view="simulator" id="mnavSim"><span class="mnav-ico">🧪</span><span>Simulation</span></button>
-    <button class="mnav-btn" data-view="analyzer" id="mnavAna"><span class="mnav-ico">📊</span><span>Analyzer</span></button>
-    <button class="mnav-btn" data-view="schedule" id="mnavSched"><span class="mnav-ico">📅</span><span>ตาราง</span></button>
+    <button class="mnav-btn active" data-view="home" id="mnavHome"><span
+        class="mnav-ico">🏠</span><span>หน้าหลัก</span></button>
+    <button class="mnav-btn" data-view="simulator" id="mnavSim"><span
+        class="mnav-ico">🧪</span><span>Simulation</span></button>
+    <button class="mnav-btn" data-view="analyzer" id="mnavAna"><span
+        class="mnav-ico">📊</span><span>Analyzer</span></button>
+    <button class="mnav-btn" data-view="schedule" id="mnavSched"><span
+        class="mnav-ico">📅</span><span>ตาราง</span></button>
     <button class="mnav-btn gemini-mnav" id="mnavGemini"><span class="mnav-ico">✨</span><span>Gemini</span></button>
   </nav>
 
@@ -184,10 +202,15 @@
     </div>
 
     <div class="gem-chips">
-      <button class="gem-chip" data-prompt="อธิบายทฤษฎีและสมการของโหมด/ข้อมูลที่เปิดอยู่ตอนนี้">📖 อธิบายทฤษฎีนี้</button>
-      <button class="gem-chip" data-prompt="ช่วยตีความผลลัพธ์ สมการ Curve Fit และค่า R² ที่ได้">📈 ตีความกราฟ &amp; R²</button>
-      <button class="gem-chip" data-prompt="ช่วยเขียนสรุปผลการทดลอง (Discussion &amp; Conclusion) สำหรับรายงานแล็บ">📝 สรุปผลรายงาน</button>
-      <button class="gem-chip" data-prompt="แนะนำพารามิเตอร์ที่ทำให้เห็นปรากฏการณ์เด่นชัด เช่น Resonance หรือ Critical Damping">🎛️ แนะนำพารามิเตอร์</button>
+      <button class="gem-chip" data-prompt="อธิบายทฤษฎีและสมการของโหมด/ข้อมูลที่เปิดอยู่ตอนนี้">📖
+        อธิบายทฤษฎีนี้</button>
+      <button class="gem-chip" data-prompt="ช่วยตีความผลลัพธ์ สมการ Curve Fit และค่า R² ที่ได้">📈 ตีความกราฟ &amp;
+        R²</button>
+      <button class="gem-chip" data-prompt="ช่วยเขียนสรุปผลการทดลอง (Discussion &amp; Conclusion) สำหรับรายงานแล็บ">📝
+        สรุปผลรายงาน</button>
+      <button class="gem-chip"
+        data-prompt="แนะนำพารามิเตอร์ที่ทำให้เห็นปรากฏการณ์เด่นชัด เช่น Resonance หรือ Critical Damping">🎛️
+        แนะนำพารามิเตอร์</button>
     </div>
 
     <div class="gem-messages" id="gemMessages"></div>
@@ -202,7 +225,8 @@
         <input type="file" id="gemFileInput" accept="image/*" capture="environment" hidden>
         <button class="gem-tool-btn" id="gemImgBtn" title="ถ่ายรูป / อัปโหลดรูปแล็บ">📷</button>
         <button class="gem-tool-btn" id="gemVoiceBtn" title="พูดเพื่อพิมพ์">🎤</button>
-        <textarea class="gem-textarea" id="gemInput" rows="1" placeholder="ถาม Gemini เรื่องฟิสิกส์หรือผลแล็บ..."></textarea>
+        <textarea class="gem-textarea" id="gemInput" rows="1"
+          placeholder="ถาม Gemini เรื่องฟิสิกส์หรือผลแล็บ..."></textarea>
         <button class="gem-send-btn" id="gemSendBtn">ส่ง</button>
       </div>
     </div>
@@ -216,11 +240,13 @@
         <button class="hub-icon-btn" id="lanCloseBtn">✕</button>
       </div>
       <p style="margin:0;font-size:13px;color:var(--text-muted)">
-        เชื่อมต่อมือถือหรือแท็บเล็ตเข้า <strong>Wi-Fi เดียวกัน</strong> แล้วเปิดลิงก์ด้านล่าง (สามารถกด Add to Home Screen เป็นแอปได้):
+        เชื่อมต่อมือถือหรือแท็บเล็ตเข้า <strong>Wi-Fi เดียวกัน</strong> แล้วเปิดลิงก์ด้านล่าง (สามารถกด Add to Home
+        Screen เป็นแอปได้):
       </p>
       <div class="lan-url-list" id="lanUrlList"></div>
       <div style="font-size:12px;color:var(--text-subtle);line-height:1.5">
-        💡 หากใช้คนละเน็ต (นอกบ้าน): สามารถรัน <code>cloudflared tunnel --url http://127.0.0.1:3456</code> หรืออัปโหลดโฟลเดอร์ขึ้น Cloudflare Pages / Vercel / GitHub Pages ได้ทันที
+        💡 หากใช้คนละเน็ต (นอกบ้าน): สามารถรัน <code>cloudflared tunnel --url http://127.0.0.1:3456</code>
+        หรืออัปโหลดโฟลเดอร์ขึ้น Cloudflare Pages / Vercel / GitHub Pages ได้ทันที
       </div>
     </div>
   </div>
@@ -314,13 +340,13 @@
         const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
         if (p.lang === 'th' || p.lang === 'en') state.lang = p.lang;
         if (p.theme === 'dark' || p.theme === 'light') state.theme = p.theme;
-      } catch {}
+      } catch { }
     }
 
     function savePrefs() {
       try {
         localStorage.setItem(PREFS_KEY, JSON.stringify({ lang: state.lang, theme: state.theme }));
-      } catch {}
+      } catch { }
     }
 
     function broadcastPrefs() {
@@ -427,9 +453,10 @@
       setView(initialHash, false);
     }
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js').catch(() => { });
     }
   </script>
   <script src="js/gemini-assistant.js?v=35"></script>
 </body>
+
 </html>
