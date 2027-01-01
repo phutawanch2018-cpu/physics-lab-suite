@@ -1,9 +1,5 @@
 <!DOCTYPE html>
 <html lang="th" data-theme="light">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex/dist/katex.min.css">
-<script defer src="https://cdn.jsdelivr.net/npm/katex/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex/dist/contrib/auto-render.min.js"></script>
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -15,6 +11,22 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="stylesheet" href="css/hub.css">
   <link rel="stylesheet" href="css/gemini.css">
+
+  <!-- KaTeX สำหรับแปลงสมการ LaTeX เป็นสมการสากล -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex/dist/contrib/auto-render.min.js"></script>
+  <style>
+    .gem-messages .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 0;
+      margin: 8px 0;
+    }
+    .gem-messages .katex {
+      font-size: 1.02em;
+    }
+  </style>
 </head>
 
 <body>
@@ -457,6 +469,47 @@
     }
   </script>
   <script src="js/gemini-assistant.js?v=35"></script>
+
+  <!-- ดักจับข้อความใหม่ในแชท Gemini แล้วแปลงสมการ LaTeX ด้วย KaTeX อัตโนมัติ -->
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const box = document.getElementById('gemMessages');
+      if (!box) return;
+      let timer = null;
+      let rendering = false;
+
+      const renderMath = () => {
+        if (rendering || typeof window.renderMathInElement !== 'function') return;
+        rendering = true;
+        observer.disconnect();
+        try {
+          window.renderMathInElement(box, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '\\[', right: '\\]', display: true },
+              { left: '$', right: '$', display: false },
+              { left: '\\(', right: '\\)', display: false }
+            ],
+            ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'button', 'input', 'select'],
+            throwOnError: false
+          });
+        } catch (err) {
+          console.error('KaTeX render error:', err);
+        } finally {
+          rendering = false;
+          observer.observe(box, { childList: true, subtree: true, characterData: true });
+        }
+      };
+
+      const observer = new MutationObserver(() => {
+        clearTimeout(timer);
+        timer = setTimeout(renderMath, 120);
+      });
+      observer.observe(box, { childList: true, subtree: true, characterData: true });
+      renderMath();
+      window.addEventListener('load', renderMath);
+    });
+  </script>
 </body>
 
 </html>
