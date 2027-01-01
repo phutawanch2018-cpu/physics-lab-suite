@@ -1,4 +1,4 @@
-const CACHE_NAME = 'physics-lab-suite-v10';
+const CACHE_NAME = 'physics-lab-suite-v11';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -18,7 +18,7 @@ const CORE_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {})
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => { })
   );
   self.skipWaiting();
 });
@@ -36,14 +36,16 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  // ข้ามคำขอจากโดเมนอื่น (เช่น KaTeX CDN, Gemini API, Google Calendar)
+  if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
 
   event.respondWith(
     fetch(req, { cache: 'no-cache' })
       .then((res) => {
-        if (res.ok && url.origin === self.location.origin) {
+        if (res.ok) {
           const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => { });
         }
         return res;
       })

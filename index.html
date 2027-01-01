@@ -472,43 +472,66 @@
 
   <!-- ดักจับข้อความใหม่ในแชท Gemini แล้วแปลงสมการ LaTeX ด้วย KaTeX อัตโนมัติ -->
   <script>
-    window.addEventListener('DOMContentLoaded', () => {
-      const box = document.getElementById('gemMessages');
-      if (!box) return;
-      let timer = null;
-      let rendering = false;
-
-      const renderMath = () => {
-        if (rendering || typeof window.renderMathInElement !== 'function') return;
-        rendering = true;
-        observer.disconnect();
-        try {
-          window.renderMathInElement(box, {
-            delimiters: [
-              { left: '$$', right: '$$', display: true },
-              { left: '\\[', right: '\\]', display: true },
-              { left: '$', right: '$', display: false },
-              { left: '\\(', right: '\\)', display: false }
-            ],
-            ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'button', 'input', 'select'],
-            throwOnError: false
-          });
-        } catch (err) {
-          console.error('KaTeX render error:', err);
-        } finally {
-          rendering = false;
-          observer.observe(box, { childList: true, subtree: true, characterData: true });
+    (function () {
+      const initKatexObserver = () => {
+        const box = document.getElementById('gemMessages');
+        if (!box) {
+          console.warn('[KaTeX] ไม่พบ #gemMessages');
+          return;
         }
+
+        let timer = null;
+        let rendering = false;
+        let attempts = 0;
+
+        const runRender = () => {
+          if (rendering) return;
+          if (typeof window.renderMathInElement !== 'function') {
+            if (attempts < 20) {
+              attempts++;
+              setTimeout(runRender, 300);
+            } else {
+              console.warn('[KaTeX] โหลด auto-render ไม่สำเร็จ (window.renderMathInElement is undefined)');
+            }
+            return;
+          }
+
+          rendering = true;
+          observer.disconnect();
+          try {
+            window.renderMathInElement(box, {
+              delimiters: [
+                { left: '$$', right: '$$', display: true },
+                { left: '\\[', right: '\\]', display: true },
+                { left: '$', right: '$', display: false },
+                { left: '\\(', right: '\\)', display: false }
+              ],
+              ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'button', 'input', 'select'],
+              throwOnError: false
+            });
+          } catch (err) {
+            console.error('[KaTeX] render error:', err);
+          } finally {
+            rendering = false;
+            observer.observe(box, { childList: true, subtree: true, characterData: true });
+          }
+        };
+
+        const observer = new MutationObserver(() => {
+          clearTimeout(timer);
+          timer = setTimeout(runRender, 120);
+        });
+        observer.observe(box, { childList: true, subtree: true, characterData: true });
+        runRender();
+        window.addEventListener('load', runRender);
       };
 
-      const observer = new MutationObserver(() => {
-        clearTimeout(timer);
-        timer = setTimeout(renderMath, 120);
-      });
-      observer.observe(box, { childList: true, subtree: true, characterData: true });
-      renderMath();
-      window.addEventListener('load', renderMath);
-    });
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initKatexObserver);
+      } else {
+        initKatexObserver();
+      }
+    })();
   </script>
 </body>
 
