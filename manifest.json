@@ -1,6 +1,6 @@
 {
-  "name": "Physics Lab Suite + Gemini AI",
-  "short_name": "Physics Lab",
+  "name": "Alliance",
+  "short_name": "Alliance",
   "description": "26-Mode Physics RK4 Simulator, Lab Data Analyzer, and Gemini AI Physics Assistant for Desktop, Tablet, and Mobile.",
   "start_url": "./index.html",
   "display": "standalone",
