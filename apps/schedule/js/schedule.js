@@ -52,11 +52,11 @@
         if (typeof parsed.gcalUrl === 'string') state.gcalUrl = parsed.gcalUrl;
         if (parsed.gcalMode) state.gcalMode = parsed.gcalMode;
       }
-    } catch {}
+    } catch { }
     try {
       const gem = JSON.parse(localStorage.getItem(GEM_KEY_STORAGE) || '{}');
       if (gem.apiKey && $('impApiKey')) $('impApiKey').value = gem.apiKey;
-    } catch {}
+    } catch { }
   }
 
   function saveState() {
@@ -68,7 +68,7 @@
         gcalUrl: state.gcalUrl,
         gcalMode: state.gcalMode,
       }));
-    } catch {}
+    } catch { }
   }
 
   function toast(msg) {
@@ -315,13 +315,8 @@
     return 4;
   }
 
-  function renderExams() {
-    const list = $('examList');
-    if (state.exams.length === 0) {
-      list.innerHTML = `<div style="text-align:center;padding:18px;color:var(--text-subtle)">ยังไม่มีตารางสอบ</div>`;
-      return;
-    }
-    const sorted = [...state.exams].sort((a, b) => {
+  function getSortedExams() {
+    return [...state.exams].sort((a, b) => {
       const ra = examTypeRank(a.type);
       const rb = examTypeRank(b.type);
       if (ra !== rb) return ra - rb;
@@ -331,6 +326,142 @@
       if (hasDateA && a.date !== b.date) return a.date.localeCompare(b.date);
       return (a.start || '').localeCompare(b.start || '');
     });
+  }
+
+  function renderExamTable() {
+    const box = $('examTableGrid');
+    if (!box) return;
+    const sorted = getSortedExams();
+    if (sorted.length === 0) {
+      box.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-subtle)">ยังไม่มีตารางสอบ</div>';
+      return;
+    }
+
+    const datedExams = sorted.filter((ex) => /^\d{4}-\d{2}-\d{2}$/.test(ex.date || ''));
+    const tbaExams = sorted.filter((ex) => !/^\d{4}-\d{2}-\d{2}$/.test(ex.date || ''));
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const locale = state.lang === 'en' ? 'en-US' : 'th-TH';
+
+    let html = '';
+
+    if (datedExams.length > 0) {
+      const byDate = {};
+      let minH = 8;
+      let maxH = 18;
+
+      for (const ex of datedExams) {
+        if (!byDate[ex.date]) byDate[ex.date] = [];
+        byDate[ex.date].push(ex);
+
+        const sh = Math.floor(timeToHourFloat(ex.start || '09:00'));
+        const eh = Math.ceil(timeToHourFloat(ex.end || '12:00'));
+        if (sh < minH) minH = sh;
+        if (eh > maxH) maxH = eh;
+      }
+
+      minH = Math.max(6, minH);
+      maxH = Math.min(22, Math.max(minH + 4, maxH));
+
+      const hours = [];
+      for (let h = minH; h < maxH; h++) hours.push(h);
+
+      html += '<table class="tt-table"><thead><tr><th class="tt-day-col">วันที่สอบ / เวลา</th>';
+      for (const h of hours) {
+        const h1 = String(h).padStart(2, '0') + ':00';
+        const h2 = String(h + 1).padStart(2, '0') + ':00';
+        html += `<th>${h1}-<br>${h2}</th>`;
+      }
+      html += '</tr></thead><tbody>';
+
+      const sortedDates = Object.keys(byDate).sort();
+      for (const dateStr of sortedDates) {
+        const dayExams = byDate[dateStr].sort((a, b) =>
+          (a.start || '09:00').localeCompare(b.start || '09:00')
+        );
+        const d = new Date(`${dateStr}T00:00:00`);
+        const dayName = isNaN(d) ? '' : d.toLocaleDateString(locale, { weekday: 'short' });
+        const dateShort = isNaN(d) ? dateStr : d.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+        const diff = Math.round((d - today) / 86400000);
+        const cdText = diff < 0 ? 'สอบแล้ว' : diff === 0 ? 'วันนี้!' : `อีก ${diff} วัน`;
+        const countBadge = `${dayExams.length} วิชา`;
+
+        html += `<tr>
+          <td class="tt-day-col">
+            <div class="ex-day-meta">
+              <strong>${escapeHtml(dateShort)}</strong>
+              <span class="ex-day-name">${escapeHtml(dayName)} · ${cdText}</span>
+              <span class="ex-count-badge ${dayExams.length >= 2 ? 'heavy' : ''}">${countBadge}</span>
+            </div>
+          </td>`;
+
+        let cursor = minH;
+        for (const ex of dayExams) {
+          const s = Math.max(minH, Math.floor(timeToHourFloat(ex.start || '09:00')));
+          const e = Math.min(maxH, Math.max(s + 1, Math.ceil(timeToHourFloat(ex.end || '12:00'))));
+          if (s < cursor) continue;
+          while (cursor < s) {
+            html += '<td class="tt-row-cell"></td>';
+            cursor++;
+          }
+          const span = Math.max(1, e - s);
+          const tLow = String(ex.type || '').toLowerCase();
+          const exCls = tLow.includes('mid') ? 'ex-mid' : tLow.includes('final') ? 'ex-fin' : 'ex-quiz';
+          const details = ex.instructor ? `อาจารย์/ผู้คุมสอบ: ${ex.instructor}` : 'Exam Schedule';
+          const gcalHref = buildGoogleCalendarLink({
+            title: `[${ex.type}] ${ex.subject}`,
+            date: ex.date,
+            start: ex.start || '09:00',
+            end: ex.end || '12:00',
+            location: ex.room,
+            details,
+          });
+          const tip = `[${ex.type}] ${ex.subject} | ${dateStr} ${ex.start || '09:00'}-${ex.end || '12:00'}${ex.room ? ' | ' + ex.room : ''}${ex.instructor ? ' | ' + ex.instructor : ''}`;
+
+          html += `<td class="tt-row-cell" colspan="${span}">
+            <a class="tt-block ${exCls}" href="${gcalHref}" target="_blank" rel="noopener" title="${escapeHtml(tip)}">
+              <div class="tt-subj">[${escapeHtml(ex.type)}] ${escapeHtml(ex.subject)}</div>
+              <div class="tt-meta">${ex.start || '09:00'}–${ex.end || '12:00'}${ex.room ? ' · ' + escapeHtml(ex.room) : ''}</div>
+              ${ex.instructor ? `<div class="tt-meta">👨‍🏫 ${escapeHtml(ex.instructor)}</div>` : ''}
+            </a>
+          </td>`;
+          cursor = s + span;
+        }
+        while (cursor < maxH) {
+          html += '<td class="tt-row-cell"></td>';
+          cursor++;
+        }
+        html += '</tr>';
+      }
+      html += '</tbody></table>';
+    }
+
+    if (tbaExams.length > 0) {
+      html += `<div class="ex-tba-wrap">
+        <div class="ex-tba-title">📌 จัดสอบเอง / รอกำหนดวันเวลา (${tbaExams.length} วิชา)</div>
+        <div class="ex-tba-list">
+          ${tbaExams.map((ex) => `
+            <div class="ex-tba-chip">
+              <strong>[${escapeHtml(ex.type)}]</strong> ${escapeHtml(ex.subject)}
+              ${ex.room ? ` · ${escapeHtml(ex.room)}` : ''}
+            </div>
+          `).join('')}
+        </div>
+      </div>`;
+    }
+
+    box.innerHTML = html;
+  }
+
+  function renderExams() {
+    const list = $('examList');
+    if (state.exams.length === 0) {
+      list.innerHTML = `<div style="text-align:center;padding:18px;color:var(--text-subtle)">ยังไม่มีตารางสอบ</div>`;
+      renderExamTable();
+      return;
+    }
+    const sorted = getSortedExams();
     list.innerHTML = sorted.map((ex) => {
       const hasDate = /^\d{4}-\d{2}-\d{2}$/.test(ex.date || '');
       const details = ex.instructor ? `อาจารย์/ผู้คุมสอบ: ${ex.instructor}` : 'Exam Schedule';
@@ -367,6 +498,7 @@
         renderCountdown();
       });
     });
+    renderExamTable();
   }
 
   function renderTasks() {
@@ -550,7 +682,7 @@
       try {
         const prev = JSON.parse(localStorage.getItem(GEM_KEY_STORAGE) || '{}');
         localStorage.setItem(GEM_KEY_STORAGE, JSON.stringify({ ...prev, apiKey }));
-      } catch {}
+      } catch { }
     }
 
     const modeHint = $('impMode').value;
@@ -604,7 +736,7 @@ Rules:
           resp = proxyRes;
           data = await proxyRes.json();
         }
-      } catch {}
+      } catch { }
 
       if (!resp) {
         if (!apiKey) throw new Error('กรุณาใส่ Gemini API Key ก่อนสแกนรูป');
@@ -694,6 +826,22 @@ Rules:
   $('btnToggleTimetable')?.addEventListener('click', () => {
     const sc = $('timetableScroll');
     sc.style.display = sc.style.display === 'none' ? 'block' : 'none';
+  });
+
+  $('btnViewClassGrid')?.addEventListener('click', () => {
+    $('btnViewClassGrid').classList.add('active-filter');
+    $('btnViewExamGrid').classList.remove('active-filter');
+    $('timetableGrid').style.display = 'block';
+    $('examTableGrid').style.display = 'none';
+    $('timetableScroll').style.display = 'block';
+  });
+
+  $('btnViewExamGrid')?.addEventListener('click', () => {
+    $('btnViewExamGrid').classList.add('active-filter');
+    $('btnViewClassGrid').classList.remove('active-filter');
+    $('timetableGrid').style.display = 'none';
+    $('examTableGrid').style.display = 'block';
+    $('timetableScroll').style.display = 'block';
   });
 
   $('btnToggleImporter').addEventListener('click', () => {

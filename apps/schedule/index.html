@@ -69,17 +69,22 @@
     <!-- Upcoming Exam & Task Countdown Strip -->
     <section class="countdown-strip" id="countdownStrip"></section>
 
-    <!-- KMITL-Style Weekly Timetable Grid -->
+    <!-- KMITL-Style Weekly Timetable & Exam Table -->
     <section class="card timetable-card" id="timetableCard">
       <div class="timetable-head">
         <div>
-          <h2 class="card-title">🗓️ ตารางเรียนรายสัปดาห์ (Weekly Timetable)</h2>
-          <p class="card-sub">แตะที่ช่องวิชาเพื่อดูรายละเอียด อาจารย์ผู้สอน หรือกดเพิ่มลง Google Calendar</p>
+          <h2 class="card-title">🗓️ ตารางเรียน &amp; ตารางสอบ (มุมมองตารางเต็ม)</h2>
+          <p class="card-sub">แตะที่วิชาหรือแถวสอบเพื่อเพิ่มลง Google Calendar หรือดูห้องเรียน/อาจารย์ผู้สอน</p>
         </div>
-        <button class="btn btn-sm btn-soft" id="btnToggleTimetable">ซ่อน/แสดงตาราง</button>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <button class="btn btn-sm active-filter" id="btnViewClassGrid">📚 ตารางเรียน</button>
+          <button class="btn btn-sm" id="btnViewExamGrid">📝 ตารางสอบ</button>
+          <button class="btn btn-sm btn-soft" id="btnToggleTimetable">ซ่อน/แสดง</button>
+        </div>
       </div>
       <div class="timetable-scroll" id="timetableScroll">
         <div class="timetable-grid" id="timetableGrid"></div>
+        <div class="timetable-grid" id="examTableGrid" style="display:none"></div>
       </div>
     </section>
 
@@ -270,6 +275,6 @@
   </main>
 
   <div class="toast" id="toast"></div>
-  <script src="js/schedule.js?v=38"></script>
+  <script src="js/schedule.js?v=39"></script>
 </body>
 </html>
